@@ -1,0 +1,9 @@
+{
+  "name": "sebnow-skills",
+  "private": true,
+  "description": "Personal collection of agent skills.",
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./plugins/skills/skills"]
+  }
+}

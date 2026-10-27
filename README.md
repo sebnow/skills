@@ -1,20 +1,22 @@
 # sebnow skills marketplace
 
-A collection of skills and a brain agent for Claude Code and Codex.
-The Claude plugin in `plugins/skills/` is the source. The Codex package in
-`plugins/codex/` is generated and committed so installation needs no build tools.
+A collection of skills and a brain agent for Claude Code and Codex, with the
+skills also packaged for pi. The Claude plugin in `plugins/skills/` is the
+source. The Codex package in `plugins/codex/` is generated and committed so
+installation needs no build tools.
 
 ## Layout
 
 ```
 .
 ├── .claude-plugin/
-│   └── marketplace.json          # marketplace catalog
+│   └── marketplace.json          # Claude Code marketplace catalog
+├── package.json                  # pi package manifest
 └── plugins/
-    └── skills/                   # the "skills" plugin
+    └── skills/                   # the "sebnow" plugin
         ├── .claude-plugin/
-        │   └── plugin.json
-        ├── agents/               # subagent definitions
+        │   └── plugin.json       # Claude Code plugin manifest
+        ├── agents/               # Claude Code subagent definitions
         ├── evals/                # claude plugin eval cases, per skill or agent
         └── skills/
             └── <skill-name>/
@@ -22,6 +24,8 @@ The Claude plugin in `plugins/skills/` is the source. The Codex package in
 ```
 
 ## Use
+
+### Claude Code
 
 Add the marketplace, then install the plugin:
 
@@ -102,3 +106,25 @@ Codex setup lives only in the generated Codex package.
 
 The Codex manifest declares onboarding, but plugin installation alone does not
 register the brain profile. The setup flow performs that separate step.
+
+## pi
+
+Install the package from git:
+
+```sh
+pi install git:github.com/sebnow/skills
+```
+
+Append `@<tag>` to the source to pin a release. `package.json` points pi at
+`plugins/skills/skills/`, so pi loads the same skill sources as Claude Code.
+Invoke a skill explicitly with `/skill:<skill-name>`.
+
+pi gets the skills only. The brain agent and the workers in
+`plugins/skills/agents/` run in Claude Code and Codex.
+
+## Releasing
+
+Bump `version` in `.claude-plugin/plugin.json` and
+`plugins/skills/.claude-plugin/plugin.json`, then run
+`python3 scripts/build-codex.py` to carry the version into the Codex package.
+Tag the release commit `v<version>`; pi users pin to these tags.

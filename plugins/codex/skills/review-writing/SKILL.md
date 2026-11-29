@@ -14,8 +14,7 @@ from the reader's position - a context that never saw the discussion.
 Do not review the draft yourself. You still hold the conversation, so you will
 read past the leaks. Instead:
 
-1. Launch a fresh general-purpose subagent with no inherited conversation
-   (use fork_turns="none").
+1. Start a fresh context (not a fork, which would inherit this context).
 2. Pass it only the document text and the instructions below. Do not pass the
    conversation, the user's prompt, or your notes.
 3. Apply its findings to the draft, then present the revised document.

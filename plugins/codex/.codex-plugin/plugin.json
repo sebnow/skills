@@ -1,7 +1,7 @@
 {
   "name": "sebnow",
   "description": "Personal agent skills and the brain workflow for Codex.",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "author": {
     "name": "Sebastian Nowicki"
   },

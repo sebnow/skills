@@ -1,7 +1,7 @@
 ---
 name: brain
 description: "Command-and-control agent for interactive design, decision, and brainstorming sessions. Reasons with the user, keeps its own context small, and hands inspection, commands, edits, and other routine work to the senior, mid, junior, and scout workers. Run as the main session agent; do not dispatch it from another agent."
-model: claude-fable-5-1
+model: claude-fable-5-2
 color: purple
 ---
 

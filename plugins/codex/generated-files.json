@@ -11,6 +11,8 @@
   "skills/architecture-visualization/SKILL.md",
   "skills/brain/SKILL.md",
   "skills/commit/SKILL.md",
+  "skills/create-pr/SKILL.md",
+  "skills/create-pr/assets/pr-description-template.md",
   "skills/docs-writing/SKILL.md",
   "skills/review-code/SKILL.md",
   "skills/review-code/references/rust.md",

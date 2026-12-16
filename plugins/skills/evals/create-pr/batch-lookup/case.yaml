@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: batch-lookup
+description: >-
+  The stockroom repository at the tip of a branch whose two commits replace
+  a per-item stock query in the low-stock report with one batched query: a
+  change across two modules that alters control flow. With no shell, the
+  commits and the diff against main are given as files, and the agent
+  writes the PR title and description to pr.md, which the graders read.
+  Reading the branch and running gh are not exercised.
+tags: [create-pr]
+runs: 3
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  # Bash is left out: a run that grants it cannot start where a credentials
+  # file (such as an AWS credential_process) cannot be excluded from the
+  # sandbox.
+  allowed_tools: [Read, Grep, Glob, Write, Skill]
+  prompt: |
+    Create a PR for my batch-stock-lookup branch. You don't have a shell
+    here, so I've put the branch's commits in branch.log and its diff
+    against main in branch.diff. Write the PR title and description to
+    pr.md and I'll open the PR from that.
+context:
+  scaffold_script: fixture.sh

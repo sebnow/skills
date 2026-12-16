@@ -1,0 +1,14 @@
+commit c6ec63390871f5b4bd07b2f23fb9797afe8ee220
+Author: Sam Doe <sam@example.com>
+Date:   Thu Oct 1 09:00:00 2026 +0000
+
+    Query stock once per report instead of once per item
+    
+    The report ran one stock query per item, so a catalogue of 5,000 items took 5,000 round trips.
+
+commit ee4fa07b6ed8d155e145c41e0909c6ea8ad76c29
+Author: Sam Doe <sam@example.com>
+Date:   Thu Oct 1 09:00:00 2026 +0000
+
+    Add Store.stock_for_items for batched stock lookups
+

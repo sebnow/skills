@@ -1,0 +1,15 @@
+commit 4b1e9d0c7a52f3e8d6a1c9b0e2f47a8d3c6b5e19
+Author: Sam Doe <sam@example.com>
+Date:   Mon Dec 14 10:12:00 2026 +0000
+
+    Show an empty state on the low-stock page
+
+    An empty catalogue page rendered an empty table with only a header row, which looked broken.
+
+commit 9a3f2c1e8b7d6054f1e2a3b4c5d6e7f8091a2b3c
+Author: Sam Doe <sam@example.com>
+Date:   Mon Dec 14 09:40:00 2026 +0000
+
+    Mark out-of-stock items on the low-stock page
+
+    Items at zero were listed like any other low item, so they were easy to miss.

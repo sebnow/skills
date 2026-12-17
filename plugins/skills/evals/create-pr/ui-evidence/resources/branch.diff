@@ -1,0 +1,58 @@
+diff --git a/stockroom/templates/low_stock.html b/stockroom/templates/low_stock.html
+index 1f0c2aa..7d9e3b4 100644
+--- a/stockroom/templates/low_stock.html
++++ b/stockroom/templates/low_stock.html
+@@ -5,19 +5,29 @@
+   <style>
+     table { border-collapse: collapse; }
+     td, th { padding: 4px 12px; border-bottom: 1px solid #ddd; }
++    .badge-out { background: #c62828; color: #fff; border-radius: 4px; padding: 0 6px; font-size: 0.8em; }
++    .empty { color: #555; font-style: italic; }
+   </style>
+ </head>
+ <body>
+   <h1>Low stock</h1>
++  {% if items %}
+   <table>
+     <tr><th>SKU</th><th>Name</th><th>Quantity</th></tr>
+     {% for item in items %}
+     <tr>
+       <td>{{ item.sku }}</td>
+       <td>{{ item.name }}</td>
+-      <td>{{ item.quantity }}</td>
++      <td>
++        {{ item.quantity }}
++        {% if item.quantity == 0 %}<span class="badge-out">Out of stock</span>{% endif %}
++      </td>
+     </tr>
+     {% endfor %}
+   </table>
++  {% else %}
++  <p class="empty">Nothing is running low.</p>
++  {% endif %}
+ </body>
+ </html>
+diff --git a/tests/test_low_stock.py b/tests/test_low_stock.py
+index 3c4d5e6..8e9f0a1 100644
+--- a/tests/test_low_stock.py
++++ b/tests/test_low_stock.py
+@@ -10,3 +10,20 @@ def test_lists_items_below_threshold():
+     body = client([Item("A", "Bolt", 3), Item("B", "Tie", 42)]).get("/low-stock").text
+     assert "Bolt" in body
+     assert "Tie" not in body
++
++
++def test_marks_out_of_stock_items():
++    body = client([Item("A", "Washer", 0)]).get("/low-stock").text
++    assert "Out of stock" in body
++
++
++def test_shows_empty_state_when_nothing_is_low():
++    body = client([Item("B", "Tie", 42)]).get("/low-stock").text
++    assert "Nothing is running low." in body
++    assert "<table>" not in body
++
++
++def test_does_not_mark_items_that_are_low_but_in_stock():
++    body = client([Item("A", "Bolt", 3)]).get("/low-stock").text
++    assert "Out of stock" not in body

@@ -1,28 +1,27 @@
 ---
 name: create-pr
-description: "Turns the current branch's committed work into a pull request: writes the description in a conversational reference-document register and, for non-trivial changes, carries forward a diff-marked call-flow tree and a touched-module list. Creates a draft by default; publishes only on explicit request. Triggers: 'create a PR', 'open a pull request', 'raise a PR', 'gh pr create', 'draft a PR'. Do NOT use to write commits."
+description: "Turns the current branch's committed work into a pull request: writes the description for reviewers, adds a call-flow tree and touched-module list for non-trivial changes, and attaches evidence that the change works. Creates a draft by default. Triggers: 'create a PR', 'open a pull request', 'raise a PR', 'gh pr create', 'draft a PR'. Do NOT use to write commits."
 ---
 
 # Create PR
 
-Turn the current branch's committed work into a pull request.
-
-Assumes the commits already exist. The code is the source of truth. The user
-should have already provided context around the change to provide the reasoning
-for it, but describe what the diff actually does.
+Turn the current branch's committed work into a pull request. The code is the
+source of truth: use the user's context for the reasoning, but describe what
+the diff actually does.
 
 ## Workflow
 
 1. **Detect the base branch.** Use the branch's tracking ref when it is not the
    remote default; otherwise use the remote default. State the chosen base and
    let the user override.
-2. **Read the diff.** Compare the branch against the base. This is the source of truth.
-3. **Judge triviality.** A trivial PR touches one module and alters no control flow.
-   Non-trivial PRs get the call-flow and modules sections; trivial PRs do not.
-4. **Write the description** using the register below and
+2. **Read the diff** against the base.
+3. **Judge triviality.** A trivial PR touches one module and alters no control
+   flow. Non-trivial PRs get the call-flow and modules sections of
    [assets/pr-description-template.md](assets/pr-description-template.md).
-5. **Create the PR.** Draft by default. Publish only on explicit request,
-   and confirm before publishing (see Publish gate).
+4. **Prepare review aids** (see below).
+5. **Write the description** in the register below, following the template.
+6. **Create the PR** as a draft and attach the review aids (see Creating the
+   PR).
 
 ## Register
 
@@ -80,64 +79,62 @@ Avoid these habits:
 
 The title follows the same register: imperative, implicit subject.
 
-## Call flow and modules (non-trivial PRs only)
+## Review aids
 
-Non-trivial PRs carry structural aids, derived from the diff alone
+Review aids carry what a reviewer would otherwise rebuild in their head or
+check by hand. Each costs attention to read: add one only when it saves more
+than it costs, and never one that restates the diff or the description.
 
-- a diff-marked call-flow tree
-- a touched-module list.
+### Evidence
 
-### Call flow
+A PR that changes observable behaviour carries evidence that the change works:
+proof a reviewer would accept without re-running anything, captured from the
+branch's head commit. Skip it when nothing observable changes, such as a docs
+edit or a refactor whose behaviour CI already pins.
 
-Map how control flows through the change as an indented tree. The root is the
-entry point; children are the calls it makes, in order.
+Evidence is:
 
-Prefix every line with a marker column, unified-diff style: a space for
-unchanged calls, `+` for added, `-` for removed. A diff code fence highlights
-the change.
+- The changed behaviour exercised end to end: the command and its output, the
+  request and its response, the log line or metric it emits.
+- Before and after, when the change fixes or alters existing behaviour: the
+  same steps run on the base and on the branch.
+- A screenshot of every UI state the change adds or alters, taken from the
+  running app, with a matching before shot when the UI existed.
+- One item per claim the description makes, and nothing it does not claim.
 
-```diff
- GET /feed handled
-   Server.ListFeed(ctx, userID)
-     Store.FindFeedItems(ctx, userID)
--    for each item:
--      Store.FindComments(ctx, item.ID)
-+    Store.FindCommentsByItems(ctx, itemIDs)
-     writeJSON(w, items)
-```
+Evidence is not:
 
-If the change alters no control flow, omit this section.
+- Output of tests, linters, type checks or builds that CI runs on the PR. CI
+  reports those itself.
+- "Tested locally" or "verified manually" without the output that shows it.
+- Output edited or reconstructed by hand.
 
-### Modules
+Capture it by running the branch the way the project runs it. Screenshots are
+capture, not UI testing: one image per state, and no tooling beyond what
+producing the image needs.
 
-One bullet per touched module: name plus a one-line responsibility. The diff
-itself shows the contracts, so do not restate signatures or error modes.
+Attach only evidence you captured. When something cannot be captured in this
+session, attach nothing in its place, neither a placeholder nor a script to
+capture it later, and tell the user in your reply what is missing and why.
 
-```
-- `Server.ListFeed`: returns a user's feed with comments attached.
-- `Store.FindCommentsByItems`: batch-loads comments for many items in one query.
-```
+Check screenshots and output for secrets, tokens and personal data, then
+write the evidence as a Markdown report following
+[assets/evidence-report-template.md](assets/evidence-report-template.md).
 
 ## Creating the PR
 
-Assume `gh` is installed and authenticated. Create a draft:
+Find the host from the base remote's URL.
 
-```
-gh pr create --draft --base <base> --title <title> --body-file <file>
-```
+- **GitHub**: follow [references/github.md](references/github.md).
+- **Other hosts**: use the host's CLI with the description in a temp file,
+  and put the evidence report in it under `## Evidence`. List any images the
+  CLI cannot upload for the user to attach.
+- **No usable CLI**: print the title, body and evidence report for manual
+  paste, with the paths of their files.
 
-Write the body to a temp file rather than inlining it, so paragraphs and diff
-blocks survive shell quoting.
-
-If `gh` is unavailable, print the title and body as a fenced block for manual paste.
-
-## Publish gate
-
-Draft is the default; create it without prompting.
-
-Publishing is outward-facing. When the user asks to publish (a non-draft PR, or
-marking an existing draft ready), confirm before running `gh pr create` without
-`--draft` or `gh pr ready`.
+Draft is the default; create it and attach its review aids without prompting.
+Publishing (a non-draft PR, or marking a draft ready) is outward-facing:
+confirm with the user first.
 
 ## Anti-patterns
 

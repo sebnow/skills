@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+  <title>Low stock</title>
+  <style>
+    table { border-collapse: collapse; }
+    td, th { padding: 4px 12px; border-bottom: 1px solid #ddd; }
+    .badge-out { background: #c62828; color: #fff; border-radius: 4px; padding: 0 6px; font-size: 0.8em; }
+    .empty { color: #555; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Low stock</h1>
+  {% if items %}
+  <table>
+    <tr><th>SKU</th><th>Name</th><th>Quantity</th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.sku }}</td>
+      <td>{{ item.name }}</td>
+      <td>
+        {{ item.quantity }}
+        {% if item.quantity == 0 %}<span class="badge-out">Out of stock</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">Nothing is running low.</p>
+  {% endif %}
+</body>
+</html>

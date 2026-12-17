@@ -40,6 +40,11 @@ shows the contracts, so do not restate signatures or error modes.
 - `uploadBounded` — uploads tiles under a shared concurrency budget.
 - `splitTiles` — divides a document into upload units.
 
+## Overview (only with a justified diagram)
+
+The diagrams from the skill's Review aids, each followed by a sentence or two
+on what it cannot show.
+
 ## Notes (optional)
 
 Anything a reviewer needs that the diff does not show: a deliberate trade-off,

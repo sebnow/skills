@@ -121,14 +121,31 @@ Check screenshots and output for secrets, tokens and personal data, then
 write the evidence as a Markdown report following
 [assets/evidence-report-template.md](assets/evidence-report-template.md).
 
+### Diagrams
+
+Most PRs need no picture. Draw one only when a reviewer would otherwise
+piece a structure together from several places in the diff. Before drawing,
+name what it saves them; if you cannot, leave it out. The usual cases:
+
+- The architecture changes: a running part, store, queue or outside system is
+  added, removed or rewired.
+- A lifecycle changes: an entity gains, loses or reroutes states spread across
+  several functions or files.
+- A flow across several parts changes in a way the call-flow tree cannot show.
+
+A structure the reviewer can read in one hunk, such as a new table, needs no
+picture. Draw each structure once, following
+[references/diagrams.md](references/diagrams.md).
+
 ## Creating the PR
 
 Find the host from the base remote's URL.
 
 - **GitHub**: follow [references/github.md](references/github.md).
-- **Other hosts**: use the host's CLI with the description in a temp file,
-  and put the evidence report in it under `## Evidence`. List any images the
-  CLI cannot upload for the user to attach.
+- **Other hosts**: use the host's CLI with the description in a temp file.
+  Put diagrams in the description under `## Overview`, as Mermaid if the host
+  renders it, otherwise as attached SVG files, and the evidence report under
+  `## Evidence`. List any images the CLI cannot upload for the user to attach.
 - **No usable CLI**: print the title, body and evidence report for manual
   paste, with the paths of their files.
 

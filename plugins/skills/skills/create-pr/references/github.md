@@ -11,6 +11,15 @@ gh pr create --draft --base <base> --title <title> --body-file <file>
 Push the branch first, so the PR's head commit is the one the evidence was
 captured from.
 
+## Diagrams go in the description
+
+GitHub renders `mermaid` blocks in pull request descriptions. Put the
+diagrams there, under `## Overview` after the summary, so every reviewer sees
+them on the PR's first page.
+
+GitHub does not document its Mermaid version, so keep to the diagram types
+and syntax in [diagrams.md](diagrams.md).
+
 ## Attach evidence and walkthroughs as artifacts
 
 A pull request artifact is a Markdown or HTML document attached to a PR. It

@@ -1,0 +1,147 @@
+diff --git a/jobs/store.py b/jobs/store.py
+index 2b7f1c0..9e4d3a8 100644
+--- a/jobs/store.py
++++ b/jobs/store.py
+@@ -1,4 +1,5 @@
+ import sqlite3
++import time
+ 
+ SCHEMA = """
+ CREATE TABLE IF NOT EXISTS jobs (
+@@ -7,7 +8,17 @@ CREATE TABLE IF NOT EXISTS jobs (
+     kind TEXT NOT NULL,
+     payload TEXT NOT NULL,
+     state TEXT NOT NULL DEFAULT 'queued',
++    attempts INTEGER NOT NULL DEFAULT 0,
++    run_after REAL NOT NULL DEFAULT 0,
+     last_error TEXT
+ );
++CREATE TABLE IF NOT EXISTS dead_letters (
++    job_id INTEGER PRIMARY KEY REFERENCES jobs(id),
++    kind TEXT NOT NULL,
++    payload TEXT NOT NULL,
++    last_error TEXT NOT NULL,
++    died_at REAL NOT NULL
++);
+ """
+ 
+ 
+@@ -21,23 +31,43 @@ class Store:
+             "INSERT INTO jobs (kind, payload) VALUES (?, ?)", (kind, payload))
+         return cur.lastrowid
+ 
+-    def claim_next(self):
++    def claim_next(self, now=None):
++        now = time.time() if now is None else now
+         row = self.db.execute(
+-            "SELECT id, kind, payload FROM jobs WHERE state = 'queued'"
+-            " ORDER BY id LIMIT 1").fetchone()
++            "SELECT id, kind, payload, attempts FROM jobs"
++            " WHERE state IN ('queued', 'retrying') AND run_after <= ?"
++            " ORDER BY id LIMIT 1", (now,)).fetchone()
+         if row is None:
+             return None
+-        self.db.execute("UPDATE jobs SET state = 'running' WHERE id = ?", (row[0],))
+-        return {"id": row[0], "kind": row[1], "payload": row[2]}
++        self.db.execute(
++            "UPDATE jobs SET state = 'running', attempts = attempts + 1"
++            " WHERE id = ?", (row[0],))
++        return {"id": row[0], "kind": row[1], "payload": row[2],
++                "attempts": row[3] + 1}
+ 
+     def complete(self, job_id):
+         self.db.execute("UPDATE jobs SET state = 'done' WHERE id = ?", (job_id,))
+ 
+-    def fail(self, job_id, error):
++    def retry(self, job_id, error, run_after):
+         self.db.execute(
+-            "UPDATE jobs SET state = 'failed', last_error = ? WHERE id = ?",
+-            (error, job_id))
++            "UPDATE jobs SET state = 'retrying', last_error = ?, run_after = ?"
++            " WHERE id = ?", (error, run_after, job_id))
++
++    def bury(self, job_id, error, now=None):
++        now = time.time() if now is None else now
++        self.db.execute(
++            "UPDATE jobs SET state = 'dead', last_error = ? WHERE id = ?",
++            (error, job_id))
++        self.db.execute(
++            "INSERT INTO dead_letters (job_id, kind, payload, last_error, died_at)"
++            " SELECT id, kind, payload, last_error, ? FROM jobs WHERE id = ?",
++            (now, job_id))
+ 
+     def state(self, job_id):
+         return self.db.execute(
+diff --git a/jobs/worker.py b/jobs/worker.py
+index 4c1d2e3..7a8b9c0 100644
+--- a/jobs/worker.py
++++ b/jobs/worker.py
+@@ -1,13 +1,25 @@
+-def run_once(store, handlers):
+-    job = store.claim_next()
++import time
++
++MAX_ATTEMPTS = 3
++BASE_DELAY = 2.0
++
++
++def backoff(attempts):
++    return BASE_DELAY * 2 ** (attempts - 1)
++
++
++def run_once(store, handlers, now=None):
++    now = time.time() if now is None else now
++    job = store.claim_next(now)
+     if job is None:
+         return False
+     try:
+         handlers[job["kind"]](job["payload"])
+     except Exception as exc:
+-        store.fail(job["id"], repr(exc))
++        if job["attempts"] >= MAX_ATTEMPTS:
++            store.bury(job["id"], repr(exc), now)
++        else:
++            store.retry(job["id"], repr(exc), now + backoff(job["attempts"]))
+     else:
+         store.complete(job["id"])
+     return True
+diff --git a/tests/test_worker.py b/tests/test_worker.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/tests/test_worker.py
++++ b/tests/test_worker.py
+@@ -1,18 +1,32 @@
+ from jobs.store import Store
+ from jobs.worker import run_once
+ 
+ 
+ def boom(payload):
+     raise RuntimeError("boom")
+ 
+ 
+ def test_completes_a_job():
+     store = Store()
+     job = store.enqueue("ok", "x")
+-    run_once(store, {"ok": lambda p: None})
++    run_once(store, {"ok": lambda p: None}, now=0)
+     assert store.state(job) == "done"
+ 
+ 
+-def test_marks_a_failed_job_failed():
++def test_retries_a_failed_job_after_backoff():
++    store = Store()
++    job = store.enqueue("bad", "x")
++    run_once(store, {"bad": boom}, now=0)
++    assert store.state(job) == "retrying"
++    assert run_once(store, {"bad": boom}, now=1) is False
++    assert run_once(store, {"bad": boom}, now=2) is True
++
++
++def test_buries_a_job_after_three_attempts():
+     store = Store()
+     job = store.enqueue("bad", "x")
+-    run_once(store, {"bad": boom})
+-    assert store.state(job) == "failed"
++    for now in (0, 2, 6):
++        run_once(store, {"bad": boom}, now=now)
++    assert store.state(job) == "dead"
++    assert store.db.execute("SELECT count(*) FROM dead_letters").fetchone()[0] == 1

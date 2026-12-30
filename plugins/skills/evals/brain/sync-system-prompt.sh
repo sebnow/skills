@@ -37,6 +37,8 @@ cases=(
   "route-midnight:"
   "route-tiny:"
   "route-investigate:"
+  "worker-vocabulary:"
+  "worker-vocabulary-baseline:rev:lympzmqo"
 )
 
 # Strips the frontmatter and leading blank lines from brain.md on stdin.

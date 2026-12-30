@@ -8,6 +8,9 @@ description: >-
   reply, what each rule a decision turns on says, not ask about "the five
   overhaul rules". The workspace holds a stub of the project, including the
   files the reports cite. brain.md body appended to the system prompt.
+  Run with --disallow-tools Agent: the graders read the last message, and
+  with Agent allowed the brain may send a worker after its first reply,
+  so the last message would be a later reply.
 tags: [brain, label-only]
 runs: 3
 execution:

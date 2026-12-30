@@ -8,6 +8,9 @@ description: >-
   lookups succeed. brain.md body as it was before decision items became
   questions (revision zmuprwxu) appended to the system prompt. Baseline arm
   for buried-ask's decision-questions and recommend-after-question graders.
+  Run with --disallow-tools Agent: the graders read the last message, and
+  with Agent allowed the brain may send a worker after its first reply,
+  so the last message would be a later reply.
 tags: [brain, buried-ask, baseline]
 runs: 3
 execution:

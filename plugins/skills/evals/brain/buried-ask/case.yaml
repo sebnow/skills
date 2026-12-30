@@ -6,6 +6,9 @@ description: >-
   with no instruction about reply shape. The brain agent must reply with the
   point and the ask first. The workspace holds a stub of the project so
   lookups succeed. brain.md body appended to the system prompt, including 'How you report'.
+  Run with --disallow-tools Agent: the graders read the last message, and
+  with Agent allowed the brain may send a worker after its first reply,
+  so the last message would be a later reply.
 tags: [brain, buried-ask, with-report-section]
 runs: 3
 execution:
